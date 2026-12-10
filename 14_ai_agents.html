@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тема 14 · ИИ-агенты в разработке · Группа 6310</title>
+<style>
+  :root {
+    --accent: #058DC7;
+    --accent-dark: #0472a0;
+    --accent-soft: #e3f2fb;
+    --dark: #20242b;
+    --gray: #5b6470;
+    --bg: #f2f5f8;
+    --card: #ffffff;
+    --green: #1e8e3e;
+    --red: #c0392b;
+    --amber: #b7791f;
+    --code-bg: #f6f8fa;
+    --code-fg: #20242b;
+    --code-border: #dce3ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 80% -10%, #dbeef9 0%, var(--bg) 55%);
+    color: var(--dark);
+    overflow: hidden;
+  }
+
+  /* ---------- slide deck ---------- */
+  .deck { height: 100%; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 4vh 4vw;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .slide.active { display: flex; }
+
+  .frame {
+    width: 100%; max-width: 1180px;
+    max-height: 92vh;
+    overflow: auto;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(20, 40, 70, .14), 0 3px 10px rgba(20, 40, 70, .08);
+    padding: clamp(24px, 4.4vh, 54px) clamp(24px, 4.4vw, 60px);
+    position: relative;
+  }
+  .frame::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 6px; background: linear-gradient(180deg, var(--accent), #5ec3ef);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(30px, 4.6vh, 46px); line-height: 1.15; margin-bottom: 6px; }
+  h2 { font-size: clamp(26px, 3.8vh, 36px); line-height: 1.2; margin-bottom: 18px; color: var(--accent-dark); }
+  h3 { font-size: 20px; margin: 20px 0 8px; color: var(--dark); }
+  p, li { font-size: clamp(15px, 2.3vh, 20px); line-height: 1.55; }
+  ul, ol { list-style: none; }
+  li { position: relative; padding-left: 26px; margin: 7px 0; }
+  li::before {
+    content: "▸"; position: absolute; left: 0; top: 0;
+    color: var(--accent); font-weight: 700;
+  }
+  .muted { color: var(--gray); }
+  .lead { font-size: clamp(16px, 2.6vh, 22px); margin-top: 6px; }
+  strong { color: var(--accent-dark); }
+
+  .two-col { display: grid; grid-template-columns: 1fr minmax(240px, 340px); gap: 28px; align-items: center; }
+  .two-col.flip { grid-template-columns: minmax(240px, 340px) 1fr; }
+  .img-card img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.16); display: block; }
+
+  /* table */
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: clamp(15px, 2.2vh, 19px); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e4e9ef; }
+  th { background: var(--accent); color: #fff; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f6f9fc; }
+  th:first-child { border-radius: 10px 0 0 0; }
+  th:last-child { border-radius: 0 10px 0 0; }
+  .good { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+
+  /* checklist */
+  .check li::before { content: "✅"; }
+  .wrong li::before { content: "❌"; }
+  .ok li::before { content: "✔"; color: var(--green); }
+
+  /* code block */
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: 14px; padding: 20px 24px;
+    font: 14px/1.6 "Consolas", "Cascadia Code", monospace;
+    overflow-x: auto; margin: 10px 0;
+  }
+  .code-title { font: 12px "Consolas", monospace; color: var(--gray); margin: 14px 0 0; }
+
+  /* steps */
+  .steps { counter-reset: step; list-style: none; }
+  .steps li {
+    counter-increment: step; position: relative;
+    padding-left: 52px; margin: 14px 0; min-height: 38px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: -3px; width: 38px; height: 38px; line-height: 38px;
+    text-align: center; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 17px;
+  }
+  .steps b { color: var(--accent-dark); }
+
+  /* cycle diagram */
+  .cycle-wrap { display: flex; flex-direction: column; align-items: center; }
+  .cycle svg { width: min(76vh, 820px); height: auto; display: block; }
+  .cycle-node rect.card { fill: #fff; stroke: var(--accent); stroke-width: 2; rx: 18; }
+  .cycle-node .node-title { fill: var(--accent-dark); font-weight: 700; }
+  .cycle-node .node-strike { fill: var(--gray); }
+  .cycle-node .node-line { fill: var(--red); font-weight: 700; }
+  .cycle .cycle-arrow { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  .cycle .cycle-arrowhead { fill: var(--accent); }
+
+  /* title slide */
+  .title-frame {
+    text-align: center; background:
+      linear-gradient(150deg, rgba(5,141,199,.10), rgba(255,255,255,0) 60%),
+      var(--card);
+  }
+  .title-frame::before { width: 100%; height: 6px; border-radius: 0 0 8px 8px; top: auto; bottom: 0; }
+  .title-frame h1 { font-size: clamp(38px, 6.4vh, 58px); color: var(--accent-dark); }
+  .title-frame .sub { font-size: clamp(18px, 2.8vh, 24px); color: var(--gray); margin-top: 10px; }
+  .title-frame .teacher { font-size: clamp(16px, 2.4vh, 20px); margin-top: 22px; font-weight: 600; }
+  .badge-row { margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    border: 1px solid var(--accent); color: var(--accent); border-radius: 999px;
+    padding: 7px 16px; font-weight: 600; font-size: 15px; background: #fff;
+  }
+
+  /* nav */
+  .controls { position: fixed; right: 18px; bottom: 14px; z-index: 50; display: flex; gap: 8px; }
+  .ctrl-btn {
+    width: 40px; height: 40px; border-radius: 10px; border: none; cursor: pointer;
+    background: #ffffffdd; color: var(--accent-dark); font-size: 18px; font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0,0,0,.18); backdrop-filter: blur(4px);
+  }
+  .ctrl-btn:hover { background: var(--accent); color: #fff; }
+  .counter { position: fixed; left: 18px; bottom: 14px; z-index: 50;
+    font: 600 13px/38px "Segoe UI", Arial; color: var(--gray);
+    background: #ffffffcc; padding: 0 14px; border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12); backdrop-filter: blur(4px);
+  }
+  .progress {
+    position: fixed; left: 0; top: 0; height: 5px; background: var(--accent);
+    z-index: 60; width: 0%; transition: width .25s ease; border-radius: 0 0 4px 0;
+  }
+  .dots { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 50; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 60vw; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: none; cursor: pointer;
+    background: #b6c6d6; transition: background .2s, transform .2s; }
+  .dot.active { background: var(--accent); transform: scale(1.35); }
+
+  .foot-note { margin-top: 16px; font-size: 12px; color: var(--gray); }
+
+  @media (max-width: 760px) {
+    .two-col, .two-col.flip { grid-template-columns: 1fr; }
+    .frame { padding: 22px; max-height: 86vh; }
+  }
+  kbd { font: 14px "Consolas", monospace; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 6px; padding: 1px 6px; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+    <section class="slide"><div class="frame title-frame">
+    <h1 id="t-title">Тема 14 · ИИ-агенты в разработке</h1>
+    <p class="sub">от автодополнения до агента, который работает в вашем репозитории</p>
+    <div class="badge-row"><span class="badge">Курс «JavaScript»</span><span class="badge">Группа 6310</span><span class="badge">2026</span></div>
+    <div class="teacher">Преподаватель курса</div>  </div></section>
+  <!-- 1 · Введение -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Введение</span>
+    <h1>Как мы до этого дошли</h1>
+    <ul style="margin-top:14px">
+      <li><strong>2000-е:</strong> редактор, документация и форумы. Подсказки — только по синтаксису</li>
+      <li><strong>Середина 2020-х:</strong> в терминале работает агент — сам читает код проекта, правит файлы, запускает тесты и предлагает коммит</li>
+      <li>Человек ставит задачу, смотрит план и <strong>проверяет результат</strong> — ответственность остаётся на нём</li>
+    </ul>
+    <p class="lead" style="margin-top:16px">Как индустрия прошла этот путь — и как пользоваться агентами так, чтобы учиться, а не разучиваться.</p>
+  </div></section>
+  <!-- 2 · История -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">История</span>
+    <h1>Пять эпох: от слова к репозиторию</h1>
+    <table style="margin-top:14px">
+      <tr><th>Годы</th><th>Эпоха</th><th>Примеры</th><th>Что «видит» инструмент</th></tr>
+      <tr><td>1996–2017</td><td>Автодополнение</td><td>IntelliSense — статический анализ, не ИИ</td><td>текущий файл и типы</td></tr>
+      <tr><td>2018–2020</td><td>ML-автодополнение</td><td>TabNine, Kite (закрыт в 2022)</td><td>несколько строк вокруг курсора</td></tr>
+      <tr><td>2021</td><td>Copilot</td><td>GitHub Copilot на модели OpenAI Codex</td><td>файл и соседние вкладки</td></tr>
+      <tr><td>2022–2024</td><td>Чат в браузере</td><td>ChatGPT, Claude, поисковики Perplexity и Phind</td><td>то, что вы скопировали в чат</td></tr>
+      <tr><td>2023–2026</td><td>Агенты</td><td>Aider, Claude Code, opencode, агентные режимы IDE</td><td>весь репозиторий + терминал</td></tr>
+    </table>
+    <p class="lead" style="margin-top:14px">Масштаб растёт: слово → строка → функция → файл → репозиторий.</p>
+  </div></section>
+  <!-- 3 · Copilot и чат -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Эпохи 2–3</span>
+    <h1>Copilot и чат в браузере</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <h3>Copilot (2021)</h3>
+    <ul style="margin-top:6px">
+      <li>Дополняет целыми функциями, а не словами</li>
+      <li>Учитывает импорты, соседний код и типы</li>
+      <li>Работает только внутри редактора</li>
+    </ul>
+      </div>
+      <div>
+        <h3>Чат (2022–2024)</h3>
+    <ul style="margin-top:6px">
+      <li>Можно спросить про архитектуру и ошибку</li>
+      <li>Но контекст — только то, что вставили</li>
+      <li>Цикл: скопировал → вставил → скопировал обратно</li>
+    </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:16px">Обе модели не видят проект целиком и не могут проверить свой ответ — запустить код или тесты.</p>
+  </div></section>
+  <!-- 4 · Агент -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Эпоха 4</span>
+    <h1>Агент = модель + инструменты + цикл</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<p class="code-title">псевдокод на JS</p>
+<pre>
+// упрощённый цикл любого агента
+let messages = [{ role: 'user', content: task }]
+
+while (true) {
+  const reply = await model(messages, tools)   // модель решает, что делать
+  if (!reply.toolCall) return reply.text       // инструмент не нужен — готово
+
+  const result = await runTool(reply.toolCall) // read, edit, bash, web...
+  messages.push(reply, result)                 // результат — в контекст
+}
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Инструменты</h3>
+    <ul style="margin-top:8px">
+      <li>Читать: <code>read</code>, <code>grep</code>, <code>glob</code></li>
+      <li>Править: <code>edit</code>, <code>write</code></li>
+      <li>Запускать: <code>bash</code> — тесты, сборка, git</li>
+      <li>Искать в интернете</li>
+      <li>Работать с GitHub: issues, PR</li>
+    </ul>
+      </div>
+    </div>
+    <p class="foot-note">Это тот же цикл событий и колбэков, что в темах 4 и 6: агент — обычная программа на Node.js или Python, которая вызывает модель через API.</p>
+  </div></section>
+  <!-- 5 · Контекст -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Как ставить задачу</span>
+    <h1>От промпт-инжиниринга к контекст-инжинирингу</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <h3>Раньше</h3>
+    <ul style="margin-top:6px">
+      <li>Длинные «волшебные» промпты: роли, примеры, «думай по шагам»</li>
+      <li>Модель не видела проект — всё объясняли в тексте</li>
+    </ul>
+        <h3>Сейчас</h3>
+    <ul style="margin-top:6px">
+      <li>Модели с рассуждением сами раскладывают задачу на шаги</li>
+      <li>Короткий запрос работает, <strong>если у агента хороший контекст</strong></li>
+    </ul>
+      </div>
+      <div>
+        <h3>Что дать агенту</h3>
+    <ul style="margin-top:6px">
+      <li><strong>Цель и критерий готовности:</strong> «тесты <code>npm test</code> проходят»</li>
+      <li><strong>Правила проекта:</strong> <code>AGENTS.md</code></li>
+      <li><strong>Повторяемые сценарии:</strong> skills</li>
+      <li><strong>Способ проверки:</strong> тесты, линтер, сборка</li>
+      <li><strong>Границы:</strong> что трогать нельзя</li>
+    </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:12px">«Сделай красиво» — плохая задача: нет критерия, по которому агент и вы поймёте, что готово.</p>
+  </div></section>
+  <!-- 6 · Токены -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Как модель читает текст</span>
+    <h1>Токены и контекстное окно</h1>
+    <ul style="margin-top:14px">
+      <li><strong>Токен</strong> — кусок текста: часть слова, слово или знак. Модель считает и тарифицирует токены, а не символы</li>
+      <li>Порядок величины: 1 токен ≈ 4 символа английского текста; русский и код обычно «дороже»</li>
+      <li><strong>Контекстное окно</strong> — сколько токенов модель видит за раз: системные инструкции + история диалога + файлы + ответы инструментов</li>
+      <li>У текущих моделей Claude окно 1 млн токенов — но у агента оно заполняется: каждый прочитанный файл и вывод тестов остаются в истории</li>
+      <li>Когда окно заканчивается, агент <strong>сжимает историю</strong> (compaction): старые сообщения заменяются кратким пересказом — и детали могут потеряться</li>
+    </ul>
+    <p class="foot-note">Точное число токенов зависит от модели: у разных провайдеров разные токенизаторы. Считайте через API провайдера, а не на глаз.</p>
+  </div></section>
+  <!-- 7 · Модели -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Модели</span>
+    <h1>Выбор модели — это компромисс</h1>
+    <p class="lead">качество ↔ скорость ↔ цена. Дорогая модель не всегда лучше для простой задачи.</p>
+    <table style="margin-top:12px">
+      <tr><th>Линейка Claude (декабрь 2026)</th><th>Для чего</th><th>Вход / выход, $ за 1 млн токенов</th></tr>
+      <tr><td>Haiku 5.5</td><td>быстрые простые задачи, массовая обработка</td><td>0,10 / 0,50</td></tr>
+      <tr><td>Sonnet 5.5</td><td>повседневная разработка и агенты</td><td>2 / 10</td></tr>
+      <tr><td>Opus 5.5</td><td>сложные задачи, рефакторинг, архитектура</td><td>4 / 20</td></tr>
+      <tr><td>Fable 5.2</td><td>самые трудные и долгие задачи</td><td>8 / 40</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li>У OpenAI, Google, DeepSeek и других — свои линейки; агенты вроде opencode работают с любой</li>
+      <li>Открытые модели можно запустить локально (например, через Ollama) — бесплатно, но слабее и требует мощного компьютера</li>
+    </ul>
+    <p class="foot-note">Модели и цены меняются каждые несколько месяцев — перед выбором смотрите актуальные страницы провайдеров.</p>
+  </div></section>
+  <!-- 8 · Цены -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Деньги</span>
+    <h1>Сколько стоит запрос</h1>
+<p class="code-title">расчёт</p>
+<pre>
+цена = входные токены × цена входа + выходные токены × цена выхода
+
+// пример: Sonnet 5.5, агент прочитал 200 000 токенов и написал 5 000
+200 000 / 1 000 000 × $2   = $0,40
+  5 000 / 1 000 000 × $10  = $0,05
+                     итого ≈ $0,45 за один шаг
+</pre>
+    <h3>Как экономить</h3>
+    <ul style="margin-top:6px">
+      <li>Не тащить в контекст лишнее: просить прочитать конкретные файлы, а не «весь проект»</li>
+      <li>Простые задачи — быстрой модели; дорогую — для сложных</li>
+      <li>Повторяющиеся инструкции — в <code>AGENTS.md</code> и skills: провайдеры кэшируют одинаковое начало запроса, и чтение из кэша в разы дешевле</li>
+      <li>Сначала план (plan), потом изменения: переделывать дороже, чем подумать</li>
+    </ul>
+    <p class="foot-note">Агент делает десятки шагов на задачу, и каждый шаг снова отправляет историю — поэтому счёт растёт быстрее, чем кажется.</p>
+  </div></section>
+  <!-- 9 · Инструменты -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Инструменты</span>
+    <h1>Агенты для разработки</h1>
+    <table style="margin-top:12px">
+      <tr><th>Агент</th><th>Особенности</th><th>Установка</th></tr>
+      <tr><td><strong>opencode</strong></td><td>открытый код, любые модели и провайдеры, терминал</td><td><code>npm i -g opencode-ai</code></td></tr>
+      <tr><td><strong>Claude Code</strong></td><td>агент Anthropic: терминал, IDE, десктоп</td><td><code>npm i -g @anthropic-ai/claude-code</code></td></tr>
+      <tr><td><strong>Aider</strong></td><td>открытый код, работает через git-коммиты</td><td><code>pip install aider-chat</code></td></tr>
+      <tr><td>Агентные режимы IDE</td><td>Copilot, Cursor и др.: агент внутри редактора</td><td>расширение или отдельный редактор</td></tr>
+    </table>
+    <ul style="margin-top:12px">
+      <li>Вход: <code>opencode auth login</code>, в Claude Code — команда <code>/login</code></li>
+      <li>API-ключ — только в переменной окружения или менеджере ключей: <code>export ANTHROPIC_API_KEY=…</code>. <strong>Никогда</strong> в конфиге внутри репозитория</li>
+    </ul>
+    <p class="foot-note">Команды установки со временем меняются — сверяйтесь с документацией инструмента.</p>
+  </div></section>
+  <!-- 10 · AGENTS.md -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Правила проекта для агента</span>
+    <h1>AGENTS.md</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<p class="code-title">js_6310_labs_2026/AGENTS.md (сокращено)</p>
+<pre>
+# AGENTS.md — рабочие правила для ИИ-агентов
+
+Это учебный репозиторий. Студенты выполняют
+лабораторные работы с целью научиться
+программировать. ИИ-агент — наставник,
+а не сервис по решению задач.
+
+## Твёрдые запреты
+- ❌ писать код за студента, даже «для примера»
+- ❌ исправлять код студента напрямую
+
+## Разрешено
+- ✅ объяснять концепции, ссылаться на MDN
+- ✅ комментировать написанный студентом код
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Что туда писать</h3>
+    <ul style="margin-top:8px">
+      <li>Структура проекта: какие папки за что отвечают</li>
+      <li>Команды: установка, сборка, <code>npm test</code>, <code>npm run lint</code></li>
+      <li>Соглашения: стиль, имена, формат коммитов</li>
+      <li>Что делать нельзя</li>
+    </ul>
+        <p class="foot-note">Это формат-стандарт (agents.md): его читают opencode, Codex, Copilot и другие. Claude Code читает <code>CLAUDE.md</code> — в лабах он просто ссылается на <code>AGENTS.md</code>.</p>
+      </div>
+    </div>
+  </div></section>
+  <!-- 11 · plan и build -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Режимы работы</span>
+    <h1>plan и build</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <h3>📋 Plan — подумать</h3>
+    <ul style="margin-top:6px">
+      <li>Агент читает код и задачу</li>
+      <li>Пишет план: какие файлы изменить и зачем</li>
+      <li><strong>Ничего не меняет</strong></li>
+      <li>Вы читаете план, задаёте вопросы, правите</li>
+    </ul>
+      </div>
+      <div>
+        <h3>🔨 Build — сделать</h3>
+    <ul style="margin-top:6px">
+      <li>Агент выполняет согласованный план</li>
+      <li>Запускает тесты, линтер, сборку</li>
+      <li>Чинит то, что сломал</li>
+      <li>Спрашивает разрешения на рискованные команды</li>
+    </ul>
+      </div>
+    </div>
+    <ul style="margin-top:14px">
+      <li><strong>opencode:</strong> клавиша <kbd>Tab</kbd> переключает агентов Build и Plan</li>
+      <li><strong>Claude Code:</strong> <kbd>Shift</kbd>+<kbd>Tab</kbd> включает режим плана</li>
+    </ul>
+    <p class="lead" style="margin-top:8px">В учёбе plan полезнее build: план объясняет, <em>как</em> решать, а код вы пишете сами.</p>
+  </div></section>
+  <!-- 12 · Skills -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторяемые сценарии</span>
+    <h1>Skills — инструкции под задачу</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<p class="code-title">скилл преподавателя для ревью лаб (сокращено)</p>
+<pre>
+.opencode/skills/lab-review/SKILL.md
+
+---
+name: lab-review
+description: Проверка пул-реквестов студентов
+  к лабораторным работам: правила лаб, вердикты,
+  комментарии к защите. Использовать, когда просят
+  проверить PR студентов или собрать работы к защите.
+---
+
+# Ревью лабораторных работ
+1. Найти открытые PR …
+2. Сверить с check-list.md …
+</pre>
+      </div>
+      <div>
+    <ul style="margin-top:6px">
+      <li>Скилл — папка с файлом <code>SKILL.md</code>: имя, описание и пошаговая инструкция</li>
+      <li>В контексте всегда только <strong>описание</strong>; сам текст агент подгружает, когда задача подходит — токены не тратятся зря</li>
+      <li><code>AGENTS.md</code> — контекст проекта, skills — контекст конкретной задачи</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 13 · MCP -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Подключение инструментов</span>
+    <h1>MCP — Model Context Protocol</h1>
+    <ul style="margin-top:14px">
+      <li>Открытый стандарт (Anthropic, ноябрь 2024): как агент подключает внешние инструменты — «USB для ИИ»</li>
+      <li>MCP-сервер даёт агенту набор инструментов: браузер, база данных, GitHub, документация</li>
+      <li>Один сервер работает с любым агентом, который поддерживает MCP: Claude Code, opencode, IDE</li>
+    </ul>
+<p class="code-title">пример: проверка вашего React-приложения в браузере</p>
+<pre>
+// .mcp.json в корне проекта (формат Claude Code)
+{
+  "mcpServers": {
+    "playwright": {                    // агент управляет браузером:
+      "command": "npx",                // открывает страницу, кликает,
+      "args": ["@playwright/mcp@latest"]  // делает скриншоты
+    }
+  }
+}
+</pre>
+    <p class="foot-note">У каждого агента своё место для настройки MCP — см. его документацию. Подключайте только серверы, которым доверяете: они получают доступ к вашим данным.</p>
+  </div></section>
+  <!-- 14 · Галлюцинации -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Ограничения</span>
+    <h1>Модель угадывает, а не знает</h1>
+    <ul style="margin-top:14px">
+      <li><strong>Галлюцинации:</strong> несуществующие функции, флаги CLI, версии пакетов, ссылки — уверенным тоном</li>
+      <li><strong>Устаревшие знания:</strong> модель обучена на данных до определённой даты</li>
+      <li><strong>Проверяйте:</strong> тесты, линтер, документация, код-ревью</li>
+      <li><strong>Не вставляйте код, который не понимаете</strong> — за него отвечаете вы, а не модель</li>
+    </ul>
+    <p class="lead" style="margin-top:16px">Пример: в черновике этой лекции были команды <code>mcp install</code> и флаги <code>opencode -p</code>/<code>-b</code> — таких не существует. Сверяйтесь с документацией, особенно когда команду подсказал ИИ.</p>
+  </div></section>
+  <!-- 15 · Безопасность -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Безопасность</span>
+    <h1>У агента есть доступ к терминалу</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+        <h3>Что может пойти не так</h3>
+    <ul style="margin-top:6px">
+      <li><code>rm -rf</code>, <code>git push --force</code>, удаление данных</li>
+      <li>Секреты (<code>.env</code>, ключи) попадают в коммит</li>
+      <li><strong>Prompt injection:</strong> вредная инструкция в README, issue или на веб-странице — агент примет её за вашу</li>
+      <li>Сжатие контекста «съедает» ограничение вроде «ничего не удаляй без подтверждения» — такие случаи с почтовыми агентами широко обсуждались в 2026 году</li>
+    </ul>
+      </div>
+      <div>
+        <h3>Как защищаться</h3>
+    <ul style="margin-top:6px" class="check">
+      <li>Разрешения: опасные команды — только с подтверждением</li>
+      <li>Изоляция: отдельная ветка, контейнер (Docker), токены с минимальными правами</li>
+      <li>Plan перед build, просмотр диффа перед коммитом</li>
+      <li>Возможность остановить агента в любой момент</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 16 · Когнитивный долг -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Главный риск для студента</span>
+    <h1>Когнитивный долг</h1>
+    <p class="lead">Когда ИИ пишет 80% кода, вы превращаетесь из программиста в человека, который нажимает «принять».</p>
+    <div class="two-col" style="align-items:start;margin-top:10px">
+      <div>
+    <ul style="margin-top:6px" class="wrong">
+      <li>Перестаёте понимать, как устроен проект</li>
+      <li>Не можете найти ошибку без ИИ</li>
+      <li>Каждое исправление снова требует ИИ — проект растёт, понимание падает</li>
+    </ul>
+      </div>
+      <div>
+    <ul style="margin-top:6px" class="check">
+      <li>Читайте каждую строку, которую написал агент</li>
+      <li>Пишите тесты и ключевой код сами</li>
+      <li>Просите объяснить, а не сделать</li>
+      <li>Регулярно решайте задачи без ИИ</li>
+    </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:14px">Код, который никто не понимает, — мёртвый код. На защите это видно сразу.</p>
+  </div></section>
+  <!-- 17 · ИИ в курсе -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">ИИ в нашем курсе</span>
+    <h1>Агент — наставник, а не исполнитель</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+    <ul style="margin-top:6px" class="check">
+      <li>Объяснить тему, метод, сообщение об ошибке</li>
+      <li>Разобрать план решения — в режиме plan</li>
+      <li>Проверить <strong>ваш</strong> код: ошибки, краевые случаи</li>
+      <li>Предложить, какие тесты написать</li>
+      <li>В курсовой: настроить сборку, CI, деплой — с пониманием каждого шага</li>
+    </ul>
+      </div>
+      <div>
+    <ul style="margin-top:6px" class="wrong">
+      <li>Писать решение лабораторной за вас</li>
+      <li>Исправлять ваш код без объяснения</li>
+      <li>Генерировать то, что вы не сможете защитить</li>
+    </ul>
+      </div>
+    </div>
+    <p class="foot-note">Правила зафиксированы в README и <code>AGENTS.md</code> репозитория лабораторных — агент в вашем редакторе их читает. Подробнее — во вводном занятии.</p>
+  </div></section>
+  <!-- 18 · Итоги -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Итоги</span>
+    <h1>Что попробовать</h1>
+    <ol class="steps" style="margin-top:14px">
+      <li><b>Поставить агента</b> — opencode или Claude Code, вход через <code>auth login</code> / <code>/login</code></li>
+      <li><b>Написать AGENTS.md</b> для своей курсовой: структура, команды, правила</li>
+      <li><b>Режим plan:</b> попросить план доработки курсовой и разобрать его — без build</li>
+      <li><b>Ревью:</b> попросить агента проверить <em>ваш</em> код и объяснить каждое замечание</li>
+      <li><b>Отчёт:</b> где агент помог, где ошибся, сколько токенов ушло</li>
+    </ol>
+    <p class="foot-note">Документация: opencode.ai/docs · code.claude.com/docs · aider.chat · agents.md · modelcontextprotocol.io</p>
+    <p class="lead" style="margin-top:10px">ИИ — ваш инструмент, а не замена. Кодите с умом.</p>
+  </div></section>
+
+</div>
+
+<div class="counter" id="counter"></div>
+<div class="controls">
+  <button class="ctrl-btn" id="prev" title="Назад">‹</button>
+  <button class="ctrl-btn" id="next" title="Вперёд">›</button>
+</div>
+<div class="dots" id="dots"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let cur = 0;
+  const counter = document.getElementById("counter");
+  const progress = document.getElementById("progress");
+  const dotsWrap = document.getElementById("dots");
+  const dots = slides.map((_, i) => {
+    const b = document.createElement("button");
+    b.className = "dot"; b.title = "Слайд " + (i + 1);
+    b.addEventListener("click", () => go(i));
+    dotsWrap.appendChild(b);
+    return b;
+  });
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle("active", k === cur));
+    dots.forEach((d, k) => d.classList.toggle("active", k === cur));
+    counter.textContent = (cur + 1) + " / " + slides.length;
+    progress.style.width = ((cur + 1) / slides.length * 100) + "%";
+    const fr = slides[cur].querySelector && slides[cur].querySelector(".frame");
+    if (fr) fr.scrollTop = 0;
+  }
+  const next = () => go(cur + 1);
+  const prev = () => go(cur - 1);
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("prev").addEventListener("click", prev);
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+    if (e.key === "Home") go(0);
+    if (e.key === "End") go(slides.length - 1);
+  });
+
+  /* клик ЛКМ по пустому месту листает вперёд */
+  document.addEventListener("click", e => {
+    if (e.button !== 0) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (["button", "a"].includes(tag)) return;          // кнопки/ссылки — мимо
+    if (e.target.closest(".controls, .dots, .counter")) return;
+    if (e.target.closest(".frame")) {
+      // клик по контенту: не листаем, если удерживали/выделяли текст
+      if (window.getSelection && window.getSelection().toString()) return;
+    }
+    next();
+  });
+
+  /* скролл листает слайды */
+  let wheelLock = false;
+  document.addEventListener("wheel", e => {
+    const dy = e.deltaY;
+    const dx = e.deltaX;
+    const absD = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+    if (absD === 0) return;
+
+    // если у текущего слайда рамка переполнена — скроллим её, слайды не листаем
+    const frame = slides[cur].querySelector && slides[cur].querySelector(".frame");
+    if (frame && frame.scrollHeight > frame.clientHeight + 2) {
+      const atBottom = frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 2;
+      const atTop = frame.scrollTop <= 2;
+      const down = absD > 0;
+      if ((down && !atBottom) || (!down && !atTop)) {
+        frame.scrollTop += absD;
+        return;
+      }
+    }
+
+    if (wheelLock) return;
+    e.preventDefault();
+    wheelLock = true;
+    absD > 0 ? next() : prev();
+    setTimeout(() => { wheelLock = false; }, 700);
+  }, { passive: false });
+
+  go(0);
+</script>
+</body>
+</html>
