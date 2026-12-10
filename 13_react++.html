@@ -186,7 +186,7 @@
     <section class="slide"><div class="frame title-frame">
     <h1 id="t-title">Тема 13 · От React к фреймворкам и production</h1>
     <div class="badge-row"><span class="badge">Курс «JavaScript»</span><span class="badge">Группа 6310</span><span class="badge">2026</span></div>
-    <div class="teacher">{FIO_prepod}</div>  </div></section>
+    <div class="teacher">Преподаватель курса</div>  </div></section>
   <!-- 1 · Что изучили -->
   <section class="slide"><div class="frame">
     <span class="eyebrow">Итог курса</span>
@@ -200,6 +200,211 @@
       <tr><td>Продвинутое</td><td>memo/useMemo/useCallback, React Compiler, деплой</td></tr>
       <tr><td>Качество кода</td><td>ESLint, Jest и coverage — в лабах 3–4</td></tr>
     </table>
+  </div></section>
+  <!-- 1a · Повторение: Основы JS и TS -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 1/6 · темы 1, 2, 7</span>
+    <h1>Основы JS и TS: синтаксис, типы, дженерики</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+interface User {
+  id: number
+  name: string
+  email?: string                       // необязательное поле
+}
+
+function pick&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key]                      // K — только существующие ключи T
+}
+
+const users: User[] = [{ id: 1, name: 'Анна' }]
+const names = users.map(u =&gt; u.name)   // string[]
+const { name, ...rest } = users[0]     // деструктуризация + rest
+const email = users[0].email ?? 'нет email'
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Чем <code>===</code> отличается от <code>==</code>?</li>
+      <li>Когда <code>interface</code>, а когда <code>type</code>?</li>
+      <li>Зачем <code>K extends keyof T</code> в дженерике?</li>
+      <li>Почему <code>unknown</code> безопаснее <code>any</code>?</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 1b · Повторение: Асинхронность -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 2/6 · тема 4</span>
+    <h1>Асинхронность: Event Loop, Promise, async/await</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+console.log(1)
+setTimeout(() =&gt; console.log(4), 0)            // макрозадача
+Promise.resolve().then(() =&gt; console.log(3))   // микрозадача
+console.log(2)                                 // вывод: 1 2 3 4
+
+async function load(id) {
+  const res = await fetch(`/api/users/${id}`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+// параллельно, а не друг за другом
+const [anna, boris] = await Promise.all([load(1), load(2)])
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Почему <code>3</code> выводится раньше <code>4</code>?</li>
+      <li>Бросает ли <code>fetch</code> ошибку на ответ 404?</li>
+      <li>Чем <code>Promise.all</code> отличается от <code>allSettled</code>?</li>
+      <li>Как отменить запрос, если он больше не нужен?</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 1c · Повторение: Node.js / npm -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 3/6 · тема 6</span>
+    <h1>Node.js / npm: проект, модули, переменные окружения</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+// package.json
+{
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "lint": "eslint ."
+  },
+  "dependencies": { "dotenv": "^17.2.3" },
+  "devDependencies": { "jest": "^30.2.0" }
+}
+
+// src/index.js
+import 'dotenv/config'                       // .env -&gt; process.env
+import { sum } from './utils/math.js'        // в ESM расширение обязательно
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Чем <code>dependencies</code> отличаются от <code>devDependencies</code>?</li>
+      <li>Почему токен нельзя коммитить и где его хранить?</li>
+      <li>Что делает <code>npx</code> и чем он отличается от <code>npm install</code>?</li>
+      <li>Зачем нужен <code>"type": "module"</code>?</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 1d · Повторение: React -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 4/6 · темы 8–10</span>
+    <h1>React: компоненты, хуки, Context, Router</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+type Props = { items: Todo[]; onToggle: (id: number) =&gt; void }
+
+function TodoList({ items, onToggle }: Props) {
+  const [filter, setFilter] = useState&lt;'all' | 'done'&gt;('all')
+  const visible = items.filter(i =&gt; filter === 'all' || i.done)
+
+  return (
+    &lt;ul&gt;
+      {visible.map(i =&gt; (
+        &lt;li key={i.id} onClick={() =&gt; onToggle(i.id)}&gt;{i.title}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  )
+}
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Чем props отличаются от state и кто меняет каждое?</li>
+      <li>Зачем <code>key</code> и почему не индекс массива?</li>
+      <li>Когда сработает <code>useEffect</code> с <code>[]</code>, с <code>[id]</code> и без массива?</li>
+      <li>Когда нужен Context, а когда хватит props?</li>
+      <li>Как закрыть страницу от гостей в React Router?</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 1e · Повторение: Продвинутое -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 5/6 · темы 12–13</span>
+    <h1>Продвинутое: мемоизация и выкладка</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+const ChildMemo = memo(Child)              // не перерисуется с теми же props
+
+function Parent({ items }: { items: Post[] }) {
+  const [selected, setSelected] = useState&lt;number | null&gt;(null)
+
+  const sorted = useMemo(                  // пересчёт только при смене items
+    () =&gt; [...items].sort((a, b) =&gt; b.date - a.date), [items])
+  const onSelect = useCallback(            // одна и та же функция между рендерами
+    (id: number) =&gt; setSelected(id), [])
+
+  return &lt;ChildMemo items={sorted} onSelect={onSelect} /&gt;
+}
+
+// npm run build -&gt; dist/ -&gt; GitHub Pages (из ветки или через CI)
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Почему <code>memo</code> без <code>useCallback</code> часто бесполезен?</li>
+      <li>Что делает React Compiler и что ему мешает?</li>
+      <li>Зачем <code>base: './'</code> в Vite при публикации на Pages?</li>
+      <li>Чем публикация из ветки отличается от сборки в CI?</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 1f · Повторение: Качество кода -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Повторение 6/6 · лабы 3–4</span>
+    <h1>Качество кода: ESLint, Jest, coverage</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<pre>
+import { fireEvent, render, screen } from '@testing-library/react'
+
+test('кнопка вызывает onClick', () =&gt; {
+  const onClick = jest.fn()                         // мок-функция
+
+  render(&lt;Button onClick={onClick}&gt;OK&lt;/Button&gt;)
+  fireEvent.click(screen.getByRole('button', { name: 'OK' }))
+
+  expect(onClick).toHaveBeenCalledTimes(1)
+})
+
+// npm run lint            — стиль и ошибки до запуска
+// npm test                — тесты
+// npm run test:coverage   — какие строки кода тесты прошли
+</pre>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Проверь себя</h3>
+    <ul style="margin-top:8px">
+      <li>Что ловит ESLint, а что — TypeScript?</li>
+      <li>Почему искать по роли (<code>getByRole</code>) лучше, чем по классу?</li>
+      <li>Гарантирует ли coverage 100% отсутствие ошибок?</li>
+      <li>Зачем мокать модули и функции?</li>
+    </ul>
+      </div>
+    </div>
   </div></section>
   <!-- 2 · React как библиотека -->
   <section class="slide"><div class="frame">
