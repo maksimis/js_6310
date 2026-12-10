@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '13_react++/example/**'
+      - '13_react\+\+/example/**'   # + в шаблонах путей служебный, экранируем
       - '.github/workflows/pages.yml'
   workflow_dispatch:          # ручной запуск: Actions → Deploy to GitHub Pages → Run workflow
 
