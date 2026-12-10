@@ -1,13 +1,16 @@
-# Сборка демо-приложения UI-библиотеки (тема 13) и публикация на GitHub Pages.
+# Сайт курса на GitHub Pages:
+#   /            — index.html со списком лекций
+#   /NN_*.html   — презентации лекций (с папками картинок и примеров)
+#   /demo/       — демо UI-библиотеки из 13_react++/example (собирается здесь)
 # Требует: Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - '13_react\+\+/example/**'   # + в шаблонах путей служебный, экранируем
-      - '.github/workflows/pages.yml'
+    paths-ignore:             # архив прошлого года и README сайт не меняют
+      - '2025/**'
+      - 'README.md'
   workflow_dispatch:          # ручной запуск: Actions → Deploy to GitHub Pages → Run workflow
 
 permissions:
@@ -43,11 +46,25 @@ jobs:
           npm test
           npm run build
 
+      - name: Сборка сайта (лекции + демо)
+        run: |
+          mkdir -p _site/demo
+          cp index.html _site/
+          for page in [0-9][0-9]_*.html; do
+            cp "$page" _site/
+            folder="${page%.html}"
+            # папка лекции: картинки и код примеров, без зависимостей и сборок
+            if [ -d "$folder" ]; then
+              rsync -a --exclude node_modules --exclude dist --exclude coverage "$folder" _site/
+            fi
+          done
+          cp -r '13_react++/example/frontend/dist/.' _site/demo/
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: '13_react++/example/frontend/dist'
+          path: _site
 
   deploy:
     needs: build

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курс JavaScript · Группа 6310</title>
+<style>
+  :root {
+    --accent: #058DC7;
+    --accent-dark: #0472a0;
+    --accent-soft: #e3f2fb;
+    --dark: #20242b;
+    --gray: #5b6470;
+    --bg: #f2f5f8;
+    --card: #ffffff;
+    --border: #dce3ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 80% -10%, #dbeef9 0%, var(--bg) 55%);
+    background-color: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 16px 64px; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+    padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; color: var(--accent-dark); }
+  .lead { font-size: 18px; color: var(--gray); margin-top: 8px; }
+  h2 { font-size: 22px; margin: 40px 0 16px; }
+
+  .grid { list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card {
+    display: flex; gap: 14px; align-items: center; height: 100%;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 18px; color: inherit; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(20, 40, 70, .06);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-2px); border-color: var(--accent);
+    box-shadow: 0 10px 26px rgba(20, 40, 70, .12); outline: none;
+  }
+  .num {
+    flex: 0 0 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 17px;
+  }
+  .title { font-size: 16px; font-weight: 600; }
+  .title small { display: block; font-weight: 400; color: var(--gray); font-size: 14px; margin-top: 2px; }
+
+  .links { list-style: none; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .links a {
+    display: block; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; color: var(--accent-dark); font-weight: 600; text-decoration: none;
+  }
+  .links a:hover, .links a:focus-visible { border-color: var(--accent); outline: none; }
+  .links small { display: block; color: var(--gray); font-weight: 400; margin-top: 2px; }
+
+  .hint { margin-top: 40px; font-size: 14px; color: var(--gray); }
+  kbd {
+    font: 13px "Consolas", monospace; background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow">Группа 6310 · 2026</span>
+  <h1>Курс «JavaScript»</h1>
+  <p class="lead">Презентации лекций: от основ языка до React, TypeScript и публикации проекта.</p>
+
+  <h2>Лекции</h2>
+  <ol class="grid">
+    <li><a class="card" href="00_intro.html"><span class="num">0</span><span class="title">Вводное занятие<small>структура курса, сдача лаб, правила ИИ</small></span></a></li>
+    <li><a class="card" href="01_js.html"><span class="num">1</span><span class="title">Введение в JavaScript<small>переменные, типы, операторы</small></span></a></li>
+    <li><a class="card" href="02_js+.html"><span class="num">2</span><span class="title">Функции и объекты<small>замыкания, классы, массивы</small></span></a></li>
+    <li><a class="card" href="03_dom.html"><span class="num">3</span><span class="title">DOM<small>поиск элементов, события, расширение Chrome</small></span></a></li>
+    <li><a class="card" href="04_async.html"><span class="num">4</span><span class="title">Асинхронность<small>Event Loop, промисы, fetch, async/await</small></span></a></li>
+    <li><a class="card" href="05_forms.html"><span class="num">5</span><span class="title">HTML-формы<small>валидация, FormData, отправка</small></span></a></li>
+    <li><a class="card" href="06_node.html"><span class="num">6</span><span class="title">Node.js и npm<small>модули, Jest, Telegram-бот, ESLint</small></span></a></li>
+    <li><a class="card" href="07_ts.html"><span class="num">7</span><span class="title">TypeScript<small>типы, интерфейсы, дженерики</small></span></a></li>
+    <li><a class="card" href="08_react.html"><span class="num">8</span><span class="title">React<small>JSX, props, state, useEffect</small></span></a></li>
+    <li><a class="card" href="09_react_ts.html"><span class="num">9</span><span class="title">React + TypeScript<small>типизация компонентов и событий, тесты</small></span></a></li>
+    <li><a class="card" href="10_router.html"><span class="num">10</span><span class="title">React Router и формы<small>маршруты, Context API, useForm</small></span></a></li>
+    <li><a class="card" href="11_ui.html"><span class="num">11</span><span class="title">Basic UI — квиз<small>стандартные компоненты интерфейса</small></span></a></li>
+    <li><a class="card" href="12_react_hooks.html"><span class="num">12</span><span class="title">React Hooks<small>оптимизация, memo, React Compiler</small></span></a></li>
+    <li><a class="card" href="13_react++.html"><span class="num">13</span><span class="title">От React к production<small>фреймворки, сборка, публикация</small></span></a></li>
+  </ol>
+
+  <h2>Материалы</h2>
+  <ul class="links">
+    <li><a href="demo/">Демо UI-библиотеки<small>пример из темы 13, собирается автоматически</small></a></li>
+    <li><a href="https://github.com/maksimis/js_6310">Исходники лекций<small>код примеров к каждой теме</small></a></li>
+    <li><a href="https://github.com/maksimis/js_6310_labs_2026">Лабораторные работы<small>задания и порядок сдачи</small></a></li>
+  </ul>
+
+  <p class="hint">В презентации: <kbd>→</kbd> / <kbd>←</kbd> — листать, <kbd>Home</kbd> / <kbd>End</kbd> — первый и последний слайд.</p>
+</div>
+</body>
+</html>
