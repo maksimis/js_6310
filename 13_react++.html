@@ -284,7 +284,7 @@
   </div></section>
   <!-- 8 · Статический хостинг -->
   <section class="slide"><div class="frame">
-    <div class="two-col" style="align-items:start">
+    <div style="align-items:start">
       <div>
 <h1>Хостинг SPA и SSR</h1>
         <ul style="margin-top:14px">
@@ -294,10 +294,97 @@
           <li>SPA с роутером: <code>base</code> в Vite + fallback <code>404.html</code> или HashRouter (тема 10)</li>
         </ul>
       </div>
+    </div>
+    <p class="lead" style="margin-top:14px">Для курсовой и лаб — <strong>GitHub Pages</strong>: два способа публикации на следующих слайдах.</p>
+  </div></section>
+  <!-- 8a · Pages: статика -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">GitHub Pages · вариант 1</span>
+    <h1>Статика из ветки: собрали сами — закоммитили</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<p class="code-title">vite.config.ts + терминал</p>
+<pre>
+// vite.config.ts
+export default defineConfig({
+  base: './',                  // относительные пути: сайт живёт в /имя-репо/
+  build: { outDir: 'docs' },   // собирать сразу в docs/ вместо dist/
+  plugins: [react()],
+})
+
+npm run build                  # сборка на своём компьютере
+git add docs
+git commit -m "Публикация сборки"
+git push
+</pre>
+      </div>
       <div class="img-card">
-        <img src="13_react++/slide12_0.png" alt="GitHub Pages: публикация из /docs">
+        <img src="13_react++/slide12_0.png" alt="Настройки GitHub Pages: Deploy from a branch, main, /docs">
       </div>
     </div>
+    <ul style="margin-top:14px">
+      <li><strong>Settings → Pages → Source: Deploy from a branch</strong>, ветка <code>main</code>, папка <code>/docs</code></li>
+      <li>GitHub выкладывает папку как есть — сам ничего не собирает</li>
+      <li>Забыли пересобрать перед коммитом — на сайте старая версия</li>
+    </ul>
+  </div></section>
+  <!-- 8b · Pages: CI -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">GitHub Pages · вариант 2</span>
+    <h1>Сборка в CI: GitHub Actions собирает сам</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+<p class="code-title">.github/workflows/pages.yml (сокращено; полный — в js_6310)</p>
+<pre>
+on:
+  push: { branches: [main] }   # каждый push в main
+permissions:
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install &amp;&amp; npm test &amp;&amp; npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5
+</pre>
+      </div>
+      <div>
+    <ul style="margin-top:8px">
+      <li><strong>Settings → Pages → Source: GitHub Actions</strong></li>
+      <li>Каждый push в <code>main</code> → сборка на сервере GitHub → публикация</li>
+      <li>Тесты упали — сайт не обновится</li>
+      <li>Ход сборки и ошибки — во вкладке <strong>Actions</strong></li>
+      <li><code>dist/</code> и <code>docs/</code> в git не хранятся — только исходники</li>
+    </ul>
+      </div>
+    </div>
+  </div></section>
+  <!-- 8c · Pages: сравнение -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">GitHub Pages</span>
+    <h1>Какой вариант выбрать</h1>
+    <table style="margin-top:14px">
+      <tr><th></th><th>Статика из ветки</th><th>Сборка в CI</th></tr>
+      <tr><td>Где собирается</td><td>на вашем компьютере</td><td>на сервере GitHub</td></tr>
+      <tr><td>Сборка в git</td><td>да, папка <code>docs/</code></td><td>нет, только исходники</td></tr>
+      <tr><td>Обновление сайта</td><td>вручную: build + commit</td><td>автоматически при push</td></tr>
+      <tr><td>Проверки перед публикацией</td><td>нет</td><td>тесты и линтер в том же workflow</td></tr>
+      <tr><td>Настройка</td><td>одна галочка в Settings</td><td>файл workflow + Source: GitHub Actions</td></tr>
+      <tr><td>Когда выбирать</td><td>разовый показ, простая страница</td><td>курсовая, проект, который развивается</td></tr>
+    </table>
+    <p class="lead" style="margin-top:14px">Пример: сайт курса <code>maksimis.github.io/js_6310</code> собирается workflow <code>js_6310/.github/workflows/pages.yml</code> из <code>13_react++/example</code>.</p>
+    <p class="foot-note">SPA с роутером на Pages: <code>base</code> в Vite и fallback <code>404.html</code> или HashRouter — подробнее в теме 10.</p>
   </div></section>
   <!-- 9 · Безопасность -->
   <section class="slide"><div class="frame">
