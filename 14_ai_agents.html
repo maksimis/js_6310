@@ -502,7 +502,6 @@ description: Проверка пул-реквестов студентов
       <li><strong>Проверяйте:</strong> тесты, линтер, документация, код-ревью</li>
       <li><strong>Не вставляйте код, который не понимаете</strong> — за него отвечаете вы, а не модель</li>
     </ul>
-    <p class="lead" style="margin-top:16px">Пример: в черновике этой лекции были команды <code>mcp install</code> и флаги <code>opencode -p</code>/<code>-b</code> — таких не существует. Сверяйтесь с документацией, особенно когда команду подсказал ИИ.</p>
   </div></section>
   <!-- 15 · Безопасность -->
   <section class="slide"><div class="frame">
@@ -528,6 +527,88 @@ description: Проверка пул-реквестов студентов
     </ul>
       </div>
     </div>
+  </div></section>
+  <!-- 15a · Хуки -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Ограничения, которые нельзя забыть</span>
+    <h1>Хуки</h1>
+    <div class="two-col" style="align-items:start">
+      <div>
+    <ul style="margin-top:6px">
+      <li><code>AGENTS.md</code> — это <strong>просьба</strong>: модель может её не выполнить или потерять при сжатии контекста</li>
+      <li><strong>Хук</strong> — ваш код, который агент-программа запускает сама на каждом событии. Модель не может его пропустить</li>
+      <li><strong>До</strong> вызова инструмента — проверить и запретить</li>
+      <li><strong>После</strong> — например, запустить линтер или форматирование для изменённого файла</li>
+    </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:6px">Что обычно запрещают</h3>
+    <ul style="margin-top:8px" class="wrong">
+      <li><code>rm -rf</code>, <code>git push --force</code></li>
+      <li>Чтение и правку <code>.env</code> и ключей</li>
+      <li>Изменения вне папки проекта</li>
+      <li>Коммит, если не прошли тесты</li>
+    </ul>
+      </div>
+    </div>
+<p class="code-title">настройка хука</p>
+<pre>
+// .claude/settings.json — хуки Claude Code
+{
+  "hooks": {
+    "PreToolUse": [{                      // перед вызовом инструмента
+      "matcher": "Bash",                  // только для команд терминала
+      "hooks": [{ "type": "command", "command": "node .claude/hooks/guard.js" }]
+    }]
+  }
+}
+</pre>
+    <p class="foot-note">Файл настроек кладут в репозиторий — правило действует у всех, кто работает с проектом. В opencode то же самое делают плагины.</p>
+  </div></section>
+  <!-- 15b · Хук на Node.js -->
+  <section class="slide"><div class="frame">
+    <span class="eyebrow">Хуки на практике</span>
+    <h1>Хук на Node.js: запрет опасных команд</h1>
+    <div class="two-col" style="align-items:start;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+<p class="code-title">Claude Code: хук-скрипт</p>
+<pre>
+// .claude/hooks/guard.js — Claude Code
+// агент передаёт описание вызова в stdin как JSON
+let input = ''
+process.stdin.on('data', chunk =&gt; (input += chunk))
+process.stdin.on('end', () =&gt; {
+  const command = JSON.parse(input).tool_input?.command ?? ''
+  const forbidden = [/rm\s+-rf/, /push\s+.*--force/, /\.env\b/]
+
+  if (forbidden.some(re =&gt; re.test(command))) {
+    console.error(`Запрещено правилами проекта: ${command}`)
+    process.exit(2)               // 2 — заблокировать вызов,
+  }                               // stderr увидит модель
+  process.exit(0)                 // 0 — разрешить
+})
+</pre>
+      </div>
+      <div>
+<p class="code-title">opencode: плагин</p>
+<pre>
+// .opencode/plugin/guard.js — opencode
+export const Guard = async () =&gt; ({
+  'tool.execute.before': async (input, output) =&gt; {
+    const cmd = output.args?.command ?? ''
+    if (input.tool === 'bash' &amp;&amp; /rm\s+-rf/.test(cmd)) {
+      throw new Error('rm -rf запрещён')
+    }
+  },
+})
+</pre>
+    <ul style="margin-top:10px">
+      <li>Обычный JS: <code>process.stdin</code>, JSON, регулярные выражения, коды выхода — всё из тем 2 и 6</li>
+      <li>Сообщение об отказе модель видит и ищет другой путь</li>
+    </ul>
+      </div>
+    </div>
+    <p class="foot-note">Формат событий и полей у агентов разный и меняется — сверяйтесь с документацией: code.claude.com/docs (Hooks), opencode.ai/docs (Plugins).</p>
   </div></section>
   <!-- 16 · Когнитивный долг -->
   <section class="slide"><div class="frame">
